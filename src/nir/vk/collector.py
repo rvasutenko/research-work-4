@@ -58,15 +58,17 @@ def build_manifest_rows(
 
 def download_images(
     posts: list[VkPost], data_root: str | Path, download: Download | None = None
-) -> tuple[int, int]:
-    """Скачать изображения публикаций; вернуть ``(скачано, ошибок)``.
+) -> tuple[int, int, set[tuple[int, int]]]:
+    """Скачать изображения публикаций; вернуть ``(скачано, ошибок, неудавшиеся ключи)``.
 
     Уже существующие файлы не скачиваются повторно (идемпотентность). Ошибка
-    загрузки одного изображения не прерывает загрузку остальных.
+    загрузки одного изображения не прерывает загрузку остальных; неудавшиеся
+    изображения возвращаются как множество пар ``(owner_id, photo_id)``.
     """
     download = download or _default_download
     downloaded = 0
     failed = 0
+    failed_keys: set[tuple[int, int]] = set()
     for post in posts:
         for image in post.images:
             dest = (
@@ -84,7 +86,26 @@ def download_images(
                 downloaded += 1
             except Exception:  # noqa: BLE001 — битое/недоступное изображение не роняет сбор
                 failed += 1
-    return downloaded, failed
+                failed_keys.add((image.owner_id, image.photo_id))
+    return downloaded, failed, failed_keys
+
+
+def drop_failed_images(
+    posts: list[VkPost], failed_keys: set[tuple[int, int]]
+) -> list[VkPost]:
+    """Убрать из постов изображения, которые не удалось скачать."""
+    from dataclasses import replace
+
+    result: list[VkPost] = []
+    for post in posts:
+        images = tuple(
+            image
+            for image in post.images
+            if (image.owner_id, image.photo_id) not in failed_keys
+        )
+        if images:
+            result.append(replace(post, images=images))
+    return result
 
 
 def _now_iso() -> str:

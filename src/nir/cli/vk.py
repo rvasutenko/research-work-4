@@ -18,7 +18,7 @@ from nir.data import (
 from nir.data.schema import merge_unique
 from nir.utils.config import load_yaml
 from nir.vk import VkClient, VKSource
-from nir.vk.collector import build_manifest_rows, download_images
+from nir.vk.collector import build_manifest_rows, download_images, drop_failed_images
 
 vk_app = typer.Typer(name="vk", help="Сбор публикаций из VK.")
 
@@ -66,8 +66,9 @@ def collect(
     skipped = len(collected) - len(with_images)
 
     if with_images:
-        downloaded, failed = download_images(with_images, data_root)
-        post_rows, image_rows = build_manifest_rows(with_images)
+        downloaded, failed, failed_keys = download_images(with_images, data_root)
+        kept = drop_failed_images(with_images, failed_keys)
+        post_rows, image_rows = build_manifest_rows(kept)
         new_posts = pd.DataFrame(post_rows)
         new_images = pd.DataFrame(image_rows)
         if posts.exists():

@@ -15,17 +15,32 @@ def compute_image_hashes(
     hash_size: int = 8,
     highfreq_factor: int = 4,
 ) -> pd.DataFrame:
-    """Заполнить sha256, phash, width, height для всех изображений манифеста."""
+    """Заполнить sha256, phash, width, height для всех изображений манифеста.
+
+    Битые/отсутствующие файлы пропускаются (их строки исключаются из результата).
+    """
     df = images_df.copy()
-    rows: list[dict[str, object]] = []
-    for _, row in df.iterrows():
+    hashes: list[str] = []
+    phashes: list[str] = []
+    widths: list[int] = []
+    heights: list[int] = []
+    keep: list[int] = []
+    for index, (_, row) in enumerate(df.iterrows()):
         path = Path(data_root) / str(row["path"])
-        info = image_info(path, hash_size, highfreq_factor)
-        rows.append(info)
-    df["sha256"] = [r["sha256"] for r in rows]
-    df["phash"] = [r["phash"] for r in rows]
-    df["width"] = [r["width"] for r in rows]
-    df["height"] = [r["height"] for r in rows]
+        try:
+            info = image_info(path, hash_size, highfreq_factor)
+        except Exception:  # noqa: BLE001 — битый/отсутствующий файл пропускаем
+            continue
+        keep.append(index)
+        hashes.append(info["sha256"])
+        phashes.append(info["phash"])
+        widths.append(info["width"])
+        heights.append(info["height"])
+    df = df.iloc[keep].copy()
+    df["sha256"] = hashes
+    df["phash"] = phashes
+    df["width"] = widths
+    df["height"] = heights
     return df
 
 

@@ -4,7 +4,8 @@ import pandas as pd
 
 from nir.data.schema import merge_unique
 from nir.vk import parse_wall_response
-from nir.vk.collector import build_manifest_rows, download_images
+from nir.vk.collector import build_manifest_rows, download_images, drop_failed_images
+from nir.vk.parser import VkImage, VkPost
 
 
 def test_build_manifest_rows(vk_wall_get_ok):
@@ -45,17 +46,20 @@ def test_merge_unique_none_existing():
 
 def test_download_images_idempotent(vk_wall_get_ok, tmp_path):
     posts = [p for p in parse_wall_response(vk_wall_get_ok["response"]) if p.has_images]
-    downloaded = []
+    calls = []
 
     def fake_download(url, dest):
-        downloaded.append((url, dest))
+        calls.append((url, dest))
         dest.write_bytes(b"fake")
 
-    assert download_images(posts, tmp_path, download=fake_download) == (2, 0)
-    assert len(downloaded) == 2
+    n_downloaded, n_failed, failed_keys = download_images(posts, tmp_path, download=fake_download)
+    assert (n_downloaded, n_failed) == (2, 0)
+    assert failed_keys == set()
+    assert len(calls) == 2
     # Повторный запуск не скачивает уже существующие файлы.
-    assert download_images(posts, tmp_path, download=fake_download) == (0, 0)
-    assert len(downloaded) == 2
+    n_downloaded, n_failed, _ = download_images(posts, tmp_path, download=fake_download)
+    assert (n_downloaded, n_failed) == (0, 0)
+    assert len(calls) == 2
 
 
 def test_download_images_skips_failed(vk_wall_get_ok, tmp_path):
@@ -66,6 +70,25 @@ def test_download_images_skips_failed(vk_wall_get_ok, tmp_path):
             raise RuntimeError("download failed")
         dest.write_bytes(b"ok")
 
-    downloaded, failed = download_images(posts, tmp_path, download=fake_download)
+    downloaded, failed, failed_keys = download_images(posts, tmp_path, download=fake_download)
     assert downloaded == 1
     assert failed == 1
+    assert len(failed_keys) == 1
+
+
+def test_drop_failed_images():
+    posts = [
+        VkPost(
+            post_id=1,
+            owner_id=-1,
+            date=0,
+            text="",
+            images=(
+                VkImage(owner_id=-1, photo_id=1, url="a", width=1, height=1, size_type="s"),
+                VkImage(owner_id=-1, photo_id=2, url="b", width=1, height=1, size_type="s"),
+            ),
+        )
+    ]
+    kept = drop_failed_images(posts, {(-1, 1)})
+    assert len(kept) == 1
+    assert [image.photo_id for image in kept[0].images] == [2]
