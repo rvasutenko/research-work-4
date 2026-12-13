@@ -38,6 +38,7 @@ IMAGES_COLUMNS = [
     "labeler",
     "guide_version",
     "collected_at",
+    "labeled_at",
 ]
 
 POSTS_COLUMNS = [
@@ -50,7 +51,9 @@ POSTS_COLUMNS = [
     "context_label",
     "label_verified",
     "ambiguous",
+    "comment",
     "collected_at",
+    "labeled_at",
 ]
 
 _BOOL_COLUMNS = ("label_verified", "ambiguous")

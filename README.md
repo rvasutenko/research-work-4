@@ -10,8 +10,8 @@
 
 - [x] **И-1** — каркас проекта, схемы данных, правило категории публикации.
 - [x] **И-2** — датасетный слой: формат, валидация, дедупликация, разбиение.
-- [ ] **И-3** — VK-адаптер и сбор публикаций (код и тесты готовы; живой сбор — после П-2/токена).
-- [ ] И-4 — инструмент разметки и руководство разметчика.
+- [x] **И-3** — VK-адаптер и сбор публикаций.
+- [x] **И-4** — инструмент разметки и руководство разметчика (текущий этап).
 - [ ] И-5 — импорт публичных датасетов изображений.
 - [ ] И-6 — OCR-модуль.
 - [ ] И-7 — визуальная модель (только изображение).
@@ -90,6 +90,11 @@ uv run nir data report --split data/splits/v1/split.csv --out reports/data
 uv run nir vk collect --owner -<id> --count 100 --data-root data
 uv run nir vk fetch-post <owner_id>_<post_id>
 
+# Инструмент разметки (И-4)
+uv run nir label serve --posts data/manifests/posts.csv --images data/manifests/images.csv --data-root data
+uv run nir label export-batch --posts data/manifests/posts.csv --out batch.jsonl
+uv run nir label import-suggestions --batch suggestions.jsonl --out data/manifests/suggestions.csv
+
 uv run pytest               # тесты
 uv run ruff check .         # линтер
 uv run python scripts/export_schemas.py   # перегенерировать JSON Schema в docs/schemas/
@@ -114,6 +119,7 @@ src/nir/
   fusion/              # правило категории публикации (детерминированное)
   data/                # датасетный слой: манифесты, валидация, дедупликация, разбиение
   vk/                  # VK-адаптер: клиент, парсер, источники, сбор
+  label/               # инструмент разметки: логика меток + веб-интерфейс
   utils/               # логирование, устройство, seed, загрузка конфига
   cli/                 # CLI `nir`
 scripts/               # вспомогательные скрипты (экспорт JSON Schema)

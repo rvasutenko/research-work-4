@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Разметка публикаций</h1>
+
+<p>
+  Всего: {{ total }} · Неразмечено: <strong>{{ unlabeled }}</strong> ·
+  Спорных: {{ ambiguous_count }}
+</p>
+
+<h2>Прогресс по классам (изображения)</h2>
+<table>
+  <tr>{% for cls, count in class_counts.items() %}<th>{{ cls }}</th>{% endfor %}</tr>
+  <tr>{% for cls, count in class_counts.items() %}<td>{{ count }}</td>{% endfor %}</tr>
+</table>
+
+<p>
+  <a class="btn" href="/next">Продолжить разметку</a>
+  <a class="btn" href="/?filter_=ambiguous">Спорные (повторный просмотр)</a>
+</p>
+
+{% if filter_ == "ambiguous" %}
+<h2>Спорные публикации</h2>
+{% endif %}
+
+<ul>
+  {% for p in listing %}
+  <li>
+    <a href="/label/{{ p.post_id }}">{{ p.post_id }}</a>
+    — text={{ p.text_label or '—' }}, context={{ p.context_label or '—' }}
+    {% if p.ambiguous %}<em>(спорно)</em>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

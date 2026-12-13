@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Разметка — НИР</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: system-ui, sans-serif; max-width: 1080px; margin: 0 auto; padding: 1em; color: #0b0b0b; }
+    a { color: #2a78d6; }
+    img.card { max-width: 320px; max-height: 320px; display: block; }
+    .image-block { display: inline-block; margin: 0.5em; vertical-align: top; padding: 0.5em; border: 1px solid #e1e0d9; }
+    .image-block.active { outline: 2px solid #2a78d6; }
+    fieldset { border: 1px solid #e1e0d9; margin: 0.6em 0; padding: 0.6em; }
+    legend { font-weight: 600; }
+    label { margin-right: 1em; white-space: nowrap; }
+    .btn { margin: 0.5em 0; padding: 0.5em 1em; font-size: 1em; }
+    .suggestion { color: #52514e; background: #f0efec; padding: 0.4em; }
+    .hotkeys { font-size: 0.85em; color: #52514e; }
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid #e1e0d9; padding: 0.3em 0.6em; text-align: left; }
+  </style>
+</head>
+<body>
+{% block content %}{% endblock %}
+</body>
+</html>

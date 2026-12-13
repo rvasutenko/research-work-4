@@ -4,6 +4,7 @@ import typer
 
 from nir import __version__
 from nir.cli.data import data_app
+from nir.cli.label import label_app
 from nir.cli.vk import vk_app
 
 app = typer.Typer(
@@ -13,6 +14,7 @@ app = typer.Typer(
 )
 
 app.add_typer(data_app, name="data")
+app.add_typer(label_app, name="label")
 app.add_typer(vk_app, name="vk")
 
 
