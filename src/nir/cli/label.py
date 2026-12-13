@@ -43,10 +43,11 @@ def export_batch_cmd(
     posts: Path = typer.Option(..., "--posts", help="Манифест публикаций (CSV)"),
     out: Path = typer.Option(..., "--out", help="Выходной JSONL"),
     limit: int | None = typer.Option(None, "--limit", help="Ограничить число публикаций"),
+    offset: int = typer.Option(0, "--offset", help="Пропустить первые N неразмеченных"),
 ) -> None:
     """Выгрузить неразмеченные тексты публикаций в JSONL для предразметки."""
     posts_df = read_posts_manifest(posts)
-    count = _export_batch(posts_df, out, limit)
+    count = _export_batch(posts_df, out, limit, offset)
     typer.echo(f"выгружено публикаций: {count} -> {out}")
 
 

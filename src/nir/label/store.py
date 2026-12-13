@@ -56,11 +56,15 @@ def apply_labels(
     return posts, images
 
 
-def export_batch(posts_df: pd.DataFrame, out_path: str | Path, limit: int | None = None) -> int:
+def export_batch(
+    posts_df: pd.DataFrame, out_path: str | Path, limit: int | None = None, offset: int = 0
+) -> int:
     """Выгрузить неразмеченные посты с текстом в JSONL (``post_id``, ``text``)."""
     with_text = posts_df[posts_df["text"].notna() & (posts_df["text"] != "")]
     verified = with_text["label_verified"].eq(True).fillna(False)
     unlabeled = with_text[~verified]
+    if offset:
+        unlabeled = unlabeled.iloc[offset:]
     if limit is not None:
         unlabeled = unlabeled.head(limit)
     rows = [{"post_id": str(r["post_id"]), "text": str(r["text"])} for _, r in unlabeled.iterrows()]
