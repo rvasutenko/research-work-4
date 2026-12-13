@@ -130,7 +130,7 @@ src/nir/
   cli/                 # CLI `nir`
 scripts/               # вспомогательные скрипты (экспорт JSON Schema)
 tests/                 # автоматические тесты
-docs/                  # документация (iterations/, schemas/)
+docs/                  # документация (iterations/, schemas/, report/ — черновики отчёта)
 data/                  # данные (не коммитятся)
 models/checkpoints/    # веса моделей (не коммитятся)
 experiments/           # сценарии обучения и сравнения (появятся позже)
