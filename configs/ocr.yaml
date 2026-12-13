@@ -1,0 +1,8 @@
+# Конфигурация OCR-модуля (И-6).
+version: 1
+engine: easyocr
+# Языки распознавания: ru — основной, en — для латиницы (мемы, названия, скриншоты).
+languages: [ru, en]
+gpu: false
+confidence_threshold: 0.5
+cache_path: data/processed/ocr_cache.parquet

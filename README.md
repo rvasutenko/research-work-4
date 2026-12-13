@@ -13,7 +13,7 @@
 - [x] **И-3** — VK-адаптер и сбор публикаций.
 - [x] **И-4** — инструмент разметки и руководство разметчика.
 - [ ] **И-5** — импорт публичных датасетов (generic-каркас готов; конкретные импортеры — после П-3).
-- [ ] И-6 — OCR-модуль.
+- [x] **И-6** — OCR-модуль (код готов; полный прогон по датасету — после сбора).
 - [ ] И-7 — визуальная модель (только изображение).
 - [ ] И-8 — визуальная модель (изображение + OCR).
 - [ ] И-9 — текстовая ветвь (категория и контекст).
@@ -100,6 +100,9 @@ uv run nir data import --source <id> --config configs/sources.yaml --data-root d
 uv run nir data sample-check --images data/manifests/images.csv --n 5 --out sample_check.csv
 uv run nir kaggle pack-dataset --images data/manifests/images.csv --data-root data --out dataset.tar.gz --title "..."
 
+# Распознавание текста на изображениях (И-6)
+uv run nir ocr run --images data/manifests/images.csv --data-root data
+
 uv run pytest               # тесты
 uv run ruff check .         # линтер
 uv run python scripts/export_schemas.py   # перегенерировать JSON Schema в docs/schemas/
@@ -112,6 +115,7 @@ uv run python scripts/export_schemas.py   # перегенерировать JSO
 - `configs/app.yaml` — устройство, seed, пути, логирование;
 - `configs/data.yaml` — датасетный слой (порог pHash, пропорции split, seed, замороженный тест);
 - `configs/vk.yaml` — VK-адаптер (версия API, лимиты запросов);
+- `configs/ocr.yaml` — OCR-модуль (языки, порог уверенности, кэш);
 - `configs/sources.yaml` — публичные датасеты и маппинг их классов на K0–K3.
 
 Источник истины для кода — перечисления в `src/nir/schemas/enums.py`; YAML-файлы дают человекочитаемые названия и определения для отчёта.
@@ -126,6 +130,7 @@ src/nir/
   data/                # датасетный слой: манифесты, валидация, дедупликация, разбиение
   vk/                  # VK-адаптер: клиент, парсер, источники, сбор
   label/               # инструмент разметки: логика меток + веб-интерфейс
+  ocr/                 # OCR-модуль: движок EasyOCR, кэш, пакетный прогон
   utils/               # логирование, устройство, seed, загрузка конфига
   cli/                 # CLI `nir`
 scripts/               # вспомогательные скрипты (экспорт JSON Schema)
