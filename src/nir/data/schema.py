@@ -30,6 +30,7 @@ IMAGES_COLUMNS = [
     "sha256",
     "phash",
     "dup_group_id",
+    "group_id",
     "width",
     "height",
     "visual_label",
@@ -115,3 +116,11 @@ def _coerce(df: pd.DataFrame, columns: list[str], int_columns: tuple[str, ...]) 
         if column in df.columns and column not in _BOOL_COLUMNS and column not in int_columns:
             df[column] = df[column].astype("string")
     return df
+
+
+def merge_unique(existing: pd.DataFrame | None, new: pd.DataFrame, key: str) -> pd.DataFrame:
+    """Объединить два манифеста, удаляя дубликаты по ``key`` (приоритет существующим)."""
+    if existing is None or existing.empty:
+        return new.reset_index(drop=True)
+    combined = pd.concat([existing, new], ignore_index=True)
+    return combined.drop_duplicates(subset=key, keep="first").reset_index(drop=True)

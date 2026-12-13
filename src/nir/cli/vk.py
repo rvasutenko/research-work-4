@@ -15,9 +15,10 @@ from nir.data import (
     write_images_manifest,
     write_posts_manifest,
 )
+from nir.data.schema import merge_unique
 from nir.utils.config import load_yaml
 from nir.vk import VkClient, VKSource
-from nir.vk.collector import build_manifest_rows, download_images, merge_unique
+from nir.vk.collector import build_manifest_rows, download_images
 
 vk_app = typer.Typer(name="vk", help="Сбор публикаций из VK.")
 

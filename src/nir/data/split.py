@@ -80,6 +80,17 @@ def split_dataset(
             else:
                 group_to_idx[group_id] = i
 
+    # Объединяем кадры одного видео/группы по group_id (для видеодатасетов).
+    if "group_id" in work.columns:
+        group_to_idx: dict[object, int] = {}
+        for i, group_id in enumerate(work["group_id"].tolist()):
+            if pd.isna(group_id):
+                continue
+            if group_id in group_to_idx:
+                union(group_to_idx[group_id], i)
+            else:
+                group_to_idx[group_id] = i
+
     components: list[dict[str, object]] = []
     comp_to_indices: dict[int, list[int]] = {}
     for i in range(n):

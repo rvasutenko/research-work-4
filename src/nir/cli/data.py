@@ -21,7 +21,10 @@ from nir.data import (
     write_images_manifest,
 )
 from nir.data.dedup import exact_duplicate_count
+from nir.data.importers import get_importer, validate_source_config
 from nir.data.report import build_class_distribution, write_report
+from nir.data.sample import sample_by_class
+from nir.data.schema import merge_unique
 from nir.data.split import (
     FrozenTestChangedError,
     build_meta,
@@ -176,3 +179,43 @@ def report(
     table = build_class_distribution(split_df)
     md_path, png_path = write_report(table, out_dir)
     typer.echo(f"отчёт: {md_path}\nграфик: {png_path}")
+
+
+@data_app.command("import")
+def import_source(
+    source: str = typer.Option(..., "--source", help="ID источника из configs/sources.yaml"),
+    config: Path = typer.Option("configs/sources.yaml", "--config"),
+    data_root: Path = typer.Option("data", "--data-root"),
+    images: Path = typer.Option("data/manifests/images.csv", "--images"),
+) -> None:
+    """Импортировать публичный датасет в манифест изображений (маппинг из конфига)."""
+    cfg = load_yaml(config)
+    sources = cfg.get("sources", {})
+    if source not in sources:
+        typer.echo(f"ERROR: источник {source!r} не найден в {config}", err=True)
+        raise typer.Exit(code=1)
+    source_cfg = sources[source]
+    errors = validate_source_config(source_cfg)
+    if errors:
+        for error in errors:
+            typer.echo(f"ERROR: {source}: {error}", err=True)
+        raise typer.Exit(code=1)
+    new_df = get_importer(source_cfg["layout"]).import_source(source, source_cfg, data_root)
+    if images.exists():
+        new_df = merge_unique(read_images_manifest(images), new_df, "image_id")
+    write_images_manifest(new_df, images)
+    typer.echo(f"импортировано изображений: {len(new_df)}")
+
+
+@data_app.command("sample-check")
+def sample_check(
+    images: Path = typer.Option(..., "--images", help="Манифест изображений (CSV)"),
+    n: int = typer.Option(5, "--n", help="Число изображений на класс"),
+    seed: int = typer.Option(42, "--seed"),
+    out: Path = typer.Option(..., "--out", help="Выходной CSV"),
+) -> None:
+    """Отобрать N изображений каждого класса для ручной проверки маппинга."""
+    images_df = read_images_manifest(images)
+    sample = sample_by_class(images_df, n, seed)
+    sample.to_csv(out, index=False)
+    typer.echo(f"отобрано изображений: {len(sample)} -> {out}")

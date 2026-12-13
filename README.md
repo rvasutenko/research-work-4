@@ -11,8 +11,8 @@
 - [x] **И-1** — каркас проекта, схемы данных, правило категории публикации.
 - [x] **И-2** — датасетный слой: формат, валидация, дедупликация, разбиение.
 - [x] **И-3** — VK-адаптер и сбор публикаций.
-- [x] **И-4** — инструмент разметки и руководство разметчика (текущий этап).
-- [ ] И-5 — импорт публичных датасетов изображений.
+- [x] **И-4** — инструмент разметки и руководство разметчика.
+- [ ] **И-5** — импорт публичных датасетов (generic-каркас готов; конкретные импортеры — после П-3).
 - [ ] И-6 — OCR-модуль.
 - [ ] И-7 — визуальная модель (только изображение).
 - [ ] И-8 — визуальная модель (изображение + OCR).
@@ -95,6 +95,11 @@ uv run nir label serve --posts data/manifests/posts.csv --images data/manifests/
 uv run nir label export-batch --posts data/manifests/posts.csv --out batch.jsonl
 uv run nir label import-suggestions --batch suggestions.jsonl --out data/manifests/suggestions.csv
 
+# Импорт публичных датасетов и упаковка (И-5)
+uv run nir data import --source <id> --config configs/sources.yaml --data-root data
+uv run nir data sample-check --images data/manifests/images.csv --n 5 --out sample_check.csv
+uv run nir kaggle pack-dataset --images data/manifests/images.csv --data-root data --out dataset.tar.gz --title "..."
+
 uv run pytest               # тесты
 uv run ruff check .         # линтер
 uv run python scripts/export_schemas.py   # перегенерировать JSON Schema в docs/schemas/
@@ -106,7 +111,8 @@ uv run python scripts/export_schemas.py   # перегенерировать JSO
 - `configs/contexts.yaml` — 7 контекстов;
 - `configs/app.yaml` — устройство, seed, пути, логирование;
 - `configs/data.yaml` — датасетный слой (порог pHash, пропорции split, seed, замороженный тест);
-- `configs/vk.yaml` — VK-адаптер (версия API, лимиты запросов).
+- `configs/vk.yaml` — VK-адаптер (версия API, лимиты запросов);
+- `configs/sources.yaml` — публичные датасеты и маппинг их классов на K0–K3.
 
 Источник истины для кода — перечисления в `src/nir/schemas/enums.py`; YAML-файлы дают человекочитаемые названия и определения для отчёта.
 

@@ -6,7 +6,6 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-import pandas as pd
 import requests
 
 from nir.vk.parser import VkPost
@@ -80,14 +79,6 @@ def download_images(
                 download(image.url, dest)
             count += 1
     return count
-
-
-def merge_unique(existing: pd.DataFrame | None, new: pd.DataFrame, key: str) -> pd.DataFrame:
-    """Объединить манифесты, удаляя дубликаты по ``key`` (приоритет существующим записям)."""
-    if existing is None or existing.empty:
-        return new.reset_index(drop=True)
-    combined = pd.concat([existing, new], ignore_index=True)
-    return combined.drop_duplicates(subset=key, keep="first").reset_index(drop=True)
 
 
 def _now_iso() -> str:

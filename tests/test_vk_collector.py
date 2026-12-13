@@ -2,8 +2,9 @@
 
 import pandas as pd
 
+from nir.data.schema import merge_unique
 from nir.vk import parse_wall_response
-from nir.vk.collector import build_manifest_rows, download_images, merge_unique
+from nir.vk.collector import build_manifest_rows, download_images
 
 
 def test_build_manifest_rows(vk_wall_get_ok):

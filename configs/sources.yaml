@@ -1,0 +1,20 @@
+# Публичные датасеты изображений (заполняется по итогам шага П-3).
+#
+# layout:
+#   directory — каталог с подкаталогами по исходным классам;
+#   csv       — CSV со столбцами image_column (путь к файлу) и label_column (исходная метка).
+# mapping: исходная метка источника -> K0|K1|K2|K3 (без хардкода в коде).
+# labeler: метка разметчика в манифесте (по умолчанию source:<id>).
+#
+# Пример (синтетический, для тестов):
+# sources:
+#   synth_dir:
+#     layout: directory
+#     path: raw/synth_dir
+#     labeler: source:synth_dir
+#     mapping:
+#       safe: K0
+#       violence: K1
+#     limit_per_class: 100
+version: 1
+sources: {}
