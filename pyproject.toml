@@ -41,6 +41,10 @@ select = ["E", "F", "I", "W", "UP", "B"]
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["typer.Option", "typer.Argument"]
 
+[tool.ruff.lint.per-file-ignores]
+# Скрипт генерации отчёта содержит длинные строки прозы (текст НИР).
+"scripts/build_report.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
@@ -52,5 +56,6 @@ markers = [
 dev = [
     "httpx==0.29.0",
     "pytest==9.2.0",
+    "python-docx==1.2.0",
     "ruff==0.17.7",
 ]
