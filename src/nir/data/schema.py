@@ -35,6 +35,7 @@ IMAGES_COLUMNS = [
     "height",
     "visual_label",
     "label_verified",
+    "source_verified",
     "ambiguous",
     "labeler",
     "guide_version",
@@ -57,7 +58,7 @@ POSTS_COLUMNS = [
     "labeled_at",
 ]
 
-_BOOL_COLUMNS = ("label_verified", "ambiguous")
+_BOOL_COLUMNS = ("label_verified", "source_verified", "ambiguous")
 _IMAGES_INT_COLUMNS = ("width", "height", "dup_group_id")
 
 

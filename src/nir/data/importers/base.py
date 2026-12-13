@@ -61,8 +61,9 @@ def copy_image(src: Path, data_root: Path, source: str, image_id: str) -> str:
 def rows_to_frame(records: list[dict], source: str, labeler: str) -> pd.DataFrame:
     """Собрать DataFrame images-манифеста из записей импортера.
 
-    Метки публичного датасета помечаются ``label_verified=True`` и
-    ``labeler=source:<name>`` (решение PLAN И-5).
+    Метки публичного датасета помечаются ``label_verified=False`` (не проверены
+    автором вручную) и ``source_verified=True`` (доверие ground-truth источника),
+    ``labeler=source:<name>``.
     """
     now = datetime.now(UTC).isoformat()
     rows = [
@@ -73,7 +74,8 @@ def rows_to_frame(records: list[dict], source: str, labeler: str) -> pd.DataFram
             "source_ref": record["source_ref"],
             "path": record["path"],
             "visual_label": record["visual_label"],
-            "label_verified": True,
+            "label_verified": False,
+            "source_verified": True,
             "ambiguous": False,
             "labeler": labeler,
             "guide_version": None,

@@ -33,8 +33,13 @@ def split_dataset(
     """
     df = images_df.reset_index(drop=True)
     verified = df["label_verified"].eq(True).fillna(False)
+    source_verified = (
+        df["source_verified"].eq(True).fillna(False)
+        if "source_verified" in df.columns
+        else pd.Series(False, index=df.index)
+    )
     labeled = df["visual_label"].isin(VALID_LABELS).fillna(False)
-    usable = verified & labeled
+    usable = (verified | source_verified) & labeled
     excluded = int((~usable).sum())
     work = df[usable].reset_index(drop=True)
 

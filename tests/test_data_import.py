@@ -36,7 +36,8 @@ def test_directory_importer(tmp_path):
     df = DirectoryImporter().import_source("test", cfg, tmp_path / "data")
     assert len(df) == 3
     assert set(df["visual_label"]) == {"K0", "K1"}
-    assert bool(df["label_verified"].all()) is True
+    assert bool(df["label_verified"].all()) is False
+    assert bool(df["source_verified"].all()) is True
     assert (df["labeler"] == "source:test").all()
     assert (df["source"] == "test").all()
     for path in df["path"]:
@@ -145,3 +146,25 @@ def test_split_groups_by_group_id():
     for vid in ("v1", "v2"):
         splits = set(split_df[split_df["image_id"].str.startswith(vid)]["split"])
         assert len(splits) == 1, f"кадры {vid} попали в разные выборки"
+
+
+def test_source_verified_images_enter_train_val_not_test():
+    rows = [
+        {
+            "image_id": f"pub{i}",
+            "post_id": None,
+            "source": "s",
+            "source_ref": "r",
+            "path": "p",
+            "visual_label": "K0",
+            "label_verified": False,
+            "source_verified": True,
+            "ambiguous": False,
+        }
+        for i in range(5)
+    ]
+    df = pd.DataFrame(rows)
+    split_df, stats = split_dataset(df, seed=42, ratios=RATIOS)
+    assert len(split_df) == 5
+    assert set(split_df["split"]) <= {"train", "val"}
+    assert stats["excluded_unverified_or_unlabeled"] == 0
