@@ -51,8 +51,21 @@ def test_download_images_idempotent(vk_wall_get_ok, tmp_path):
         downloaded.append((url, dest))
         dest.write_bytes(b"fake")
 
-    assert download_images(posts, tmp_path, download=fake_download) == 2
+    assert download_images(posts, tmp_path, download=fake_download) == (2, 0)
     assert len(downloaded) == 2
     # Повторный запуск не скачивает уже существующие файлы.
-    assert download_images(posts, tmp_path, download=fake_download) == 2
+    assert download_images(posts, tmp_path, download=fake_download) == (0, 0)
     assert len(downloaded) == 2
+
+
+def test_download_images_skips_failed(vk_wall_get_ok, tmp_path):
+    posts = [p for p in parse_wall_response(vk_wall_get_ok["response"]) if p.has_images]
+
+    def fake_download(url, dest):
+        if "w.jpg" in url:
+            raise RuntimeError("download failed")
+        dest.write_bytes(b"ok")
+
+    downloaded, failed = download_images(posts, tmp_path, download=fake_download)
+    assert downloaded == 1
+    assert failed == 1

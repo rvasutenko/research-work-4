@@ -66,7 +66,7 @@ def collect(
     skipped = len(collected) - len(with_images)
 
     if with_images:
-        download_images(with_images, data_root)
+        downloaded, failed = download_images(with_images, data_root)
         post_rows, image_rows = build_manifest_rows(with_images)
         new_posts = pd.DataFrame(post_rows)
         new_images = pd.DataFrame(image_rows)
@@ -81,7 +81,8 @@ def collect(
 
     typer.echo(
         f"получено постов: {len(collected)}; с изображениями: {len(with_images)}; "
-        f"пропущено (нет изображений): {skipped}"
+        f"пропущено (нет изображений): {skipped}; не скачано изображений: "
+        f"{failed if with_images else 0}"
     )
 
 

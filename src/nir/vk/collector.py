@@ -58,13 +58,15 @@ def build_manifest_rows(
 
 def download_images(
     posts: list[VkPost], data_root: str | Path, download: Download | None = None
-) -> int:
-    """Скачать изображения публикаций в ``data_root/raw/vk/...``; вернуть число файлов.
+) -> tuple[int, int]:
+    """Скачать изображения публикаций; вернуть ``(скачано, ошибок)``.
 
-    Уже существующие файлы не скачиваются повторно (идемпотентность).
+    Уже существующие файлы не скачиваются повторно (идемпотентность). Ошибка
+    загрузки одного изображения не прерывает загрузку остальных.
     """
     download = download or _default_download
-    count = 0
+    downloaded = 0
+    failed = 0
     for post in posts:
         for image in post.images:
             dest = (
@@ -75,10 +77,14 @@ def download_images(
                 / f"vk_{image.owner_id}_{image.photo_id}.jpg"
             )
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if not dest.exists():
+            if dest.exists():
+                continue
+            try:
                 download(image.url, dest)
-            count += 1
-    return count
+                downloaded += 1
+            except Exception:  # noqa: BLE001 — битое/недоступное изображение не роняет сбор
+                failed += 1
+    return downloaded, failed
 
 
 def _now_iso() -> str:
