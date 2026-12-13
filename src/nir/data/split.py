@@ -40,7 +40,10 @@ def split_dataset(
 
     empty = pd.DataFrame(columns=["image_id", "split", "visual_label", "post_id"])
     if work.empty:
-        return empty, {"excluded_unverified_or_unlabeled": excluded, "counts": {s: 0 for s in SPLITS}}
+        return empty, {
+            "excluded_unverified_or_unlabeled": excluded,
+            "counts": {s: 0 for s in SPLITS},
+        }
 
     n = len(work)
     parent = list(range(n))

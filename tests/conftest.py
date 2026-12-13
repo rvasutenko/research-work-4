@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -108,3 +109,25 @@ def synthetic_dataset(tmp_path: Path) -> dict[str, object]:
         "images_df": images_df,
         "posts_df": posts_df,
     }
+
+
+_VK_FIXTURES = Path(__file__).parent / "fixtures" / "vk"
+
+
+def _load_vk_fixture(name: str) -> dict:
+    return json.loads((_VK_FIXTURES / name).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def vk_wall_get_ok() -> dict:
+    return _load_vk_fixture("wall_get_ok.json")
+
+
+@pytest.fixture
+def vk_rate_limit() -> dict:
+    return _load_vk_fixture("wall_get_rate_limit.json")
+
+
+@pytest.fixture
+def vk_denied() -> dict:
+    return _load_vk_fixture("wall_get_denied.json")

@@ -1,0 +1,9 @@
+# Конфигурация VK-адаптера (И-3).
+version: 1
+# Версия API — проверить актуальную на dev.vk.ru перед сбором (П-2).
+api_version: "5.199"
+base_url: "https://api.vk.com/method/"
+rate_limit:
+  requests_per_second: 3
+  retry_count: 5
+  backoff_base_seconds: 0.5

@@ -11,7 +11,9 @@ dependencies = [
     "pandas==3.1.2",
     "pillow==13.0.0",
     "pydantic==2.14.4",
+    "python-dotenv==1.2.4",
     "pyyaml==6.0.4",
+    "requests==2.34.2",
     "typer==0.29.3",
 ]
 
@@ -38,6 +40,9 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "vk_live: живой тест VK API (требует токен и сеть, запускается вручную)",
+]
 
 [dependency-groups]
 dev = [

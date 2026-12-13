@@ -9,8 +9,8 @@
 ## Статус реализации
 
 - [x] **И-1** — каркас проекта, схемы данных, правило категории публикации.
-- [x] **И-2** — датасетный слой: формат, валидация, дедупликация, разбиение (текущий этап).
-- [ ] И-3 — VK-адаптер и сбор публикаций.
+- [x] **И-2** — датасетный слой: формат, валидация, дедупликация, разбиение.
+- [ ] **И-3** — VK-адаптер и сбор публикаций (код и тесты готовы; живой сбор — после П-2/токена).
 - [ ] И-4 — инструмент разметки и руководство разметчика.
 - [ ] И-5 — импорт публичных датасетов изображений.
 - [ ] И-6 — OCR-модуль.
@@ -86,6 +86,10 @@ uv run nir data dedup --images data/manifests/images.csv --data-root data
 uv run nir data split --images data/manifests/images.csv --out data/splits/v1
 uv run nir data report --split data/splits/v1/split.csv --out reports/data
 
+# Сбор публикаций VK (И-3; требует VK_SERVICE_TOKEN в .env)
+uv run nir vk collect --owner -<id> --count 100 --data-root data
+uv run nir vk fetch-post <owner_id>_<post_id>
+
 uv run pytest               # тесты
 uv run ruff check .         # линтер
 uv run python scripts/export_schemas.py   # перегенерировать JSON Schema в docs/schemas/
@@ -96,7 +100,8 @@ uv run python scripts/export_schemas.py   # перегенерировать JSO
 - `configs/classes.yaml` — категории K0–K3 (названия и определения);
 - `configs/contexts.yaml` — 7 контекстов;
 - `configs/app.yaml` — устройство, seed, пути, логирование;
-- `configs/data.yaml` — датасетный слой (порог pHash, пропорции split, seed, замороженный тест).
+- `configs/data.yaml` — датасетный слой (порог pHash, пропорции split, seed, замороженный тест);
+- `configs/vk.yaml` — VK-адаптер (версия API, лимиты запросов).
 
 Источник истины для кода — перечисления в `src/nir/schemas/enums.py`; YAML-файлы дают человекочитаемые названия и определения для отчёта.
 
@@ -108,6 +113,7 @@ src/nir/
   schemas/             # enum'ы и Pydantic-модели входных/выходных данных
   fusion/              # правило категории публикации (детерминированное)
   data/                # датасетный слой: манифесты, валидация, дедупликация, разбиение
+  vk/                  # VK-адаптер: клиент, парсер, источники, сбор
   utils/               # логирование, устройство, seed, загрузка конфига
   cli/                 # CLI `nir`
 scripts/               # вспомогательные скрипты (экспорт JSON Schema)
