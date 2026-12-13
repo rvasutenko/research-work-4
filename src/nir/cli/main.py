@@ -3,12 +3,15 @@
 import typer
 
 from nir import __version__
+from nir.cli.data import data_app
 
 app = typer.Typer(
     name="nir",
     help="Система выявления и классификации визуального деструктивного контента во «ВКонтакте».",
     no_args_is_help=True,
 )
+
+app.add_typer(data_app, name="data")
 
 
 @app.callback()

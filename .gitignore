@@ -12,10 +12,10 @@ venv/
 .env
 
 # Данные (сырые, обработанные, манифесты, разбиения) — не коммитятся
-data/
+/data/
 
 # Веса моделей
-models/checkpoints/
+/models/checkpoints/
 *.pt
 *.pth
 *.ckpt
@@ -23,7 +23,7 @@ models/checkpoints/
 *.safetensors
 
 # Отчёты и артефакты, генерируемые локально
-runs/
+/runs/
 
 # ОС
 .DS_Store

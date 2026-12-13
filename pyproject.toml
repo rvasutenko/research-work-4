@@ -5,6 +5,11 @@ description = "Система выявления и классификации �
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "imagehash==5.0.3",
+    "matplotlib==3.11.2",
+    "numpy==2.4.6",
+    "pandas==3.1.2",
+    "pillow==13.0.0",
     "pydantic==2.14.4",
     "pyyaml==6.0.4",
     "typer==0.29.3",
@@ -26,6 +31,9 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

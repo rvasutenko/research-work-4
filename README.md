@@ -8,8 +8,8 @@
 
 ## Статус реализации
 
-- [x] **И-1** — каркас проекта, схемы данных, правило категории публикации (текущий этап).
-- [ ] И-2 — датасетный слой.
+- [x] **И-1** — каркас проекта, схемы данных, правило категории публикации.
+- [x] **И-2** — датасетный слой: формат, валидация, дедупликация, разбиение (текущий этап).
 - [ ] И-3 — VK-адаптер и сбор публикаций.
 - [ ] И-4 — инструмент разметки и руководство разметчика.
 - [ ] И-5 — импорт публичных датасетов изображений.
@@ -79,6 +79,13 @@ uv sync --all-groups   # создать венв и установить зав�
 
 ```bash
 uv run nir version          # версия системы
+
+# Датасетный слой (И-2)
+uv run nir data validate --images data/manifests/images.csv --data-root data
+uv run nir data dedup --images data/manifests/images.csv --data-root data
+uv run nir data split --images data/manifests/images.csv --out data/splits/v1
+uv run nir data report --split data/splits/v1/split.csv --out reports/data
+
 uv run pytest               # тесты
 uv run ruff check .         # линтер
 uv run python scripts/export_schemas.py   # перегенерировать JSON Schema в docs/schemas/
@@ -88,7 +95,8 @@ uv run python scripts/export_schemas.py   # перегенерировать JSO
 
 - `configs/classes.yaml` — категории K0–K3 (названия и определения);
 - `configs/contexts.yaml` — 7 контекстов;
-- `configs/app.yaml` — устройство, seed, пути, логирование.
+- `configs/app.yaml` — устройство, seed, пути, логирование;
+- `configs/data.yaml` — датасетный слой (порог pHash, пропорции split, seed, замороженный тест).
 
 Источник истины для кода — перечисления в `src/nir/schemas/enums.py`; YAML-файлы дают человекочитаемые названия и определения для отчёта.
 
@@ -99,7 +107,8 @@ configs/               # конфигурации (classes, contexts, app)
 src/nir/
   schemas/             # enum'ы и Pydantic-модели входных/выходных данных
   fusion/              # правило категории публикации (детерминированное)
-  utils/               # логирование, устройство, seed
+  data/                # датасетный слой: манифесты, валидация, дедупликация, разбиение
+  utils/               # логирование, устройство, seed, загрузка конфига
   cli/                 # CLI `nir`
 scripts/               # вспомогательные скрипты (экспорт JSON Schema)
 tests/                 # автоматические тесты
