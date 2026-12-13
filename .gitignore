@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Секреты
+.env
+
+# Данные (сырые, обработанные, манифесты, разбиения) — не коммитятся
+data/
+
+# Веса моделей
+models/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Отчёты и артефакты, генерируемые локально
+runs/
+
+# ОС
+.DS_Store

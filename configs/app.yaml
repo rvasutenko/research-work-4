@@ -1,0 +1,12 @@
+# Базовая конфигурация приложения.
+version: 1
+# Устройство вычислений: auto | cpu | mps | cuda.
+device: auto
+seed: 42
+paths:
+  data_root: data
+  configs_root: configs
+  models_root: models
+logging:
+  level: INFO
+  format: "%(asctime)s %(levelname)-8s %(name)s %(message)s"

@@ -1,0 +1,31 @@
+"""Консольный интерфейс `nir`."""
+
+import typer
+
+from nir import __version__
+
+app = typer.Typer(
+    name="nir",
+    help="Система выявления и классификации визуального деструктивного контента во «ВКонтакте».",
+    no_args_is_help=True,
+)
+
+
+@app.callback()
+def callback() -> None:
+    """Корневая команда `nir`. Без подкоманды выводит справку."""
+
+
+@app.command()
+def version() -> None:
+    """Показать версию системы."""
+    typer.echo(f"nir {__version__}")
+
+
+def main() -> None:
+    """Точка входа CLI."""
+    app()
+
+
+if __name__ == "__main__":
+    main()

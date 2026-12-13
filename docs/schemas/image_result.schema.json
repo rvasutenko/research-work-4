@@ -1,0 +1,200 @@
+{
+  "$defs": {
+    "Category": {
+      "description": "Единая четырёхклассовая шкала K0–K3 (раздел 2.1 spec.md).",
+      "enum": [
+        "K0",
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "CategoryProbabilities": {
+      "description": "Вероятности четырёх классов K0–K3 (визуальная или текстовая модель).",
+      "properties": {
+        "K0": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "K0",
+          "type": "number"
+        },
+        "K1": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "K1",
+          "type": "number"
+        },
+        "K2": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "K2",
+          "type": "number"
+        },
+        "K3": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "K3",
+          "type": "number"
+        }
+      },
+      "required": [
+        "K0",
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "title": "CategoryProbabilities",
+      "type": "object"
+    },
+    "DetectedObject": {
+      "description": "Объект, обнаруженный детектором (опциональный модуль, раздел 3.2 spec.md).",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        }
+      },
+      "required": [
+        "label",
+        "confidence"
+      ],
+      "title": "DetectedObject",
+      "type": "object"
+    },
+    "OcrItem": {
+      "description": "Фрагмент текста, распознанного OCR, с координатами и уверенностью.",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "bbox": {
+          "description": "Координаты рамки: [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Bbox",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "text",
+        "bbox",
+        "confidence"
+      ],
+      "title": "OcrItem",
+      "type": "object"
+    }
+  },
+  "description": "Результат анализа одного изображения.",
+  "properties": {
+    "image_id": {
+      "title": "Image Id",
+      "type": "string"
+    },
+    "visual_category": {
+      "$ref": "#/$defs/Category"
+    },
+    "visual_probabilities": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CategoryProbabilities"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "visual_confidence": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Visual Confidence"
+    },
+    "ocr_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ocr Text"
+    },
+    "ocr_items": {
+      "items": {
+        "$ref": "#/$defs/OcrItem"
+      },
+      "title": "Ocr Items",
+      "type": "array"
+    },
+    "detected_objects": {
+      "items": {
+        "$ref": "#/$defs/DetectedObject"
+      },
+      "title": "Detected Objects",
+      "type": "array"
+    },
+    "explanation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explanation"
+    }
+  },
+  "required": [
+    "image_id",
+    "visual_category"
+  ],
+  "title": "ImageResult",
+  "type": "object"
+}

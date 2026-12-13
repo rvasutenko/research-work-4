@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "ImageInput": {
+      "description": "Входное изображение публикации.",
+      "properties": {
+        "image_id": {
+          "title": "Image Id",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "image_id"
+      ],
+      "title": "ImageInput",
+      "type": "object"
+    }
+  },
+  "description": "Входная публикация: текст (опционально) и одно или несколько изображений.",
+  "properties": {
+    "post_id": {
+      "title": "Post Id",
+      "type": "string"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Text"
+    },
+    "images": {
+      "items": {
+        "$ref": "#/$defs/ImageInput"
+      },
+      "title": "Images",
+      "type": "array"
+    }
+  },
+  "required": [
+    "post_id",
+    "images"
+  ],
+  "title": "Publication",
+  "type": "object"
+}
