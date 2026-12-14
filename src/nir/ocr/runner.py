@@ -38,11 +38,16 @@ def run_ocr(
     engine_version: str,
     config_version: str,
     limit: int | None = None,
+    save_every: int = 100,
 ) -> OcrRunStats:
-    """Прогнать OCR по изображениям с кэшированием; вернуть статистику."""
+    """Прогнать OCR по изображениям с кэшированием; вернуть статистику.
+
+    Кэш периодически сохраняется (каждые ``save_every`` изображений), чтобы
+    длинный прогон не терял работу при прерывании.
+    """
     stats = OcrRunStats()
     subset = images_df.head(limit) if limit is not None else images_df
-    for _, row in subset.iterrows():
+    for idx, (_, row) in enumerate(subset.iterrows()):
         stats.total += 1
         label = row.get("visual_label")
         if pd.notna(label):
@@ -88,6 +93,8 @@ def run_ocr(
                     stats.per_class_with_text.get(str(label), 0) + 1
                 )
         cache.put(sha, engine_version, config_version, result)
+        if save_every and (idx + 1) % save_every == 0:
+            cache.save()
 
     cache.save()
     return stats

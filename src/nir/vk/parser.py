@@ -83,8 +83,18 @@ def _photos_from_attachments(attachments: list[dict]) -> list[VkImage]:
     return result
 
 
-def _largest_size(sizes: list[dict]) -> dict | None:
-    """Выбрать наибольший доступный размер изображения (по площади width*height)."""
+def _largest_size(sizes: list[dict], max_size: int = 1280) -> dict | None:
+    """Выбрать наибольший доступный размер, не превышающий ``max_size``.
+
+    2560px («w») избыточен для OCR и визуальной модели (вход 224px), поэтому
+    ограничиваем выбор ~1280px.
+    """
     if not sizes:
         return None
-    return max(sizes, key=lambda size: size.get("width", 0) * size.get("height", 0))
+    candidates = [
+        size
+        for size in sizes
+        if size.get("width", 0) <= max_size and size.get("height", 0) <= max_size
+    ]
+    pool = candidates or sizes
+    return max(pool, key=lambda size: size.get("width", 0) * size.get("height", 0))

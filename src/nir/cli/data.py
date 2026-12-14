@@ -23,6 +23,7 @@ from nir.data import (
 from nir.data.dedup import exact_duplicate_count
 from nir.data.importers import get_importer, validate_source_config
 from nir.data.report import build_class_distribution, write_report
+from nir.data.resize import rekey_cache, resize_images
 from nir.data.sample import sample_by_class
 from nir.data.schema import merge_unique
 from nir.data.split import (
@@ -219,3 +220,21 @@ def sample_check(
     sample = sample_by_class(images_df, n, seed)
     sample.to_csv(out, index=False)
     typer.echo(f"отобрано изображений: {len(sample)} -> {out}")
+
+
+@data_app.command("resize")
+def resize_cmd(
+    images: Path = typer.Option(..., "--images", help="Манифест изображений (CSV)"),
+    data_root: Path = typer.Option("data", "--data-root"),
+    max_size: int = typer.Option(1280, "--max-size", help="Максимальный размер стороны"),
+    cache: Path | None = typer.Option(None, "--cache", help="OCR-кэш для перепривязки (parquet)"),
+) -> None:
+    """Пережать изображения до max_size и перепривязать OCR-кэш по sha256."""
+    images_df = read_images_manifest(images)
+    images_df, old_to_new = resize_images(images_df, data_root, max_size)
+    write_images_manifest(images_df, images)
+    if cache is not None and cache.exists() and old_to_new:
+        cache_df = pd.read_parquet(cache)
+        cache_df = rekey_cache(cache_df, old_to_new)
+        cache_df.to_parquet(cache, index=False)
+    typer.echo(f"пережато изображений: {len(old_to_new)}")
